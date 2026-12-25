@@ -1,0 +1,974 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>منصة مراجعة SG2</title>
+<meta name="claude:search" content="منصة تفاعلية لمراجعة اللغة الإنجليزية للصف الثاني المتوسط (سلسلة SG2) تغطي الوحدات من 1 إلى 8 بأسئلة قواعد ومفردات مع تصحيح فوري. بعد إنهاء كل الوحدات يفتح اختباران للفترة الأولى والثانية بنتيجة نهائية. تصميم عربي من اليمين لليسار يعمل على الجوال. تشبه تطبيقات المذاكرة والاختبارات القصيرة.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Layout: one narrow column; home = progress + unit grid + locked tests; unit/test = scrolling question cards under a sticky bar */
+:root{
+  --bg:#f5f6fa; --surface:#ffffff; --ink:#1d2640; --muted:#5d6784; --line:#dfe3ee;
+  --blue:#3559c7; --blue-soft:#e6ecfb; --orange:#d9701f; --orange-soft:#fdeedd;
+  --green:#23875c; --green-soft:#def3e8; --red:#c93b3b; --red-soft:#fbe4e4;
+  --f-ui:"Readex Pro","Segoe UI",Tahoma,sans-serif; --f-en:"Nunito","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12172a; --surface:#1b2240; --ink:#e9ecf8; --muted:#9aa4c6; --line:#2e3759;
+  --blue:#7f9cf0; --blue-soft:#232d57; --orange:#f0a063; --orange-soft:#3a2a1d;
+  --green:#5fcf9b; --green-soft:#1b3a2e; --red:#f08080; --red-soft:#3d2022; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12172a; --surface:#1b2240; --ink:#e9ecf8; --muted:#9aa4c6; --line:#2e3759;
+  --blue:#7f9cf0; --blue-soft:#232d57; --orange:#f0a063; --orange-soft:#3a2a1d;
+  --green:#5fcf9b; --green-soft:#1b3a2e; --red:#f08080; --red-soft:#3d2022; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.6;
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+#app{max-width:720px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.en{font-family:var(--f-en);direction:ltr;unicode-bidi:isolate;font-weight:700}
+h1,h2,h3{margin:0;line-height:1.3;text-wrap:balance}
+
+/* home */
+.hero{padding-block:28px 8px}
+.hero .tag{font-size:13px;color:var(--muted);letter-spacing:.04em}
+.hero h1{font-size:30px;font-weight:700;margin-top:4px}
+.hero p{color:var(--muted);margin:8px 0 0;max-width:46ch}
+.who{display:inline-block;margin-top:12px;background:var(--blue-soft);color:var(--blue);border-radius:99px;padding:4px 14px;font-weight:600;font-size:15px}
+.overall{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.overall .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .35s}
+.sec-title{font-size:18px;font-weight:600;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ucard{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;align-content:start;min-width:0}
+.ucard:hover{border-color:var(--c)}
+.ucard:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.num{width:38px;height:38px;border-radius:10px;background:var(--cs);color:var(--c);display:grid;place-items:center;font-family:var(--f-en);font-weight:800;font-size:20px}
+.ucard .ttl{font-size:15px;line-height:1.35;min-height:2.7em}
+.ucard .meta{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.ucard .bar{height:6px}.ucard .bar>i{background:var(--c)}
+.pill{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--green-soft);color:var(--green);font-weight:600;white-space:nowrap}
+.c-blue{--c:var(--blue);--cs:var(--blue-soft)}.c-orange{--c:var(--orange);--cs:var(--orange-soft)}.c-green{--c:var(--green);--cs:var(--green-soft)}
+.tests{display:grid;gap:12px}
+.tcard{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center}
+.tcard[aria-disabled="true"]{cursor:not-allowed;background:transparent;border-style:dashed}
+.tcard .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue)}
+.tcard[aria-disabled="true"] .ic{background:var(--line);color:var(--muted)}
+.tcard h3{font-size:17px;font-weight:600}
+.tcard p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.tcard:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.foot{margin-top:36px;display:flex;justify-content:center}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;padding:8px;font-size:14px}
+
+/* sticky bar */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-block:12px 10px;display:grid;gap:8px}
+.topbar .line{display:flex;align-items:center;gap:10px;min-width:0}
+.back{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;font-size:14px}
+.topbar h2{font-size:17px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.topbar .count{margin-inline-start:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+
+/* questions */
+.group{margin-top:22px}
+.group .sec{font-size:12px;letter-spacing:.08em;color:var(--c);font-weight:700;text-transform:uppercase;font-family:var(--f-en)}
+.group h3{font-size:16.5px;margin:2px 0 10px;font-family:var(--f-en);direction:ltr;text-align:start}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;display:grid;gap:10px;min-width:0}
+.q.ok{border-color:var(--green)}.q.bad{border-color:var(--red)}
+.q .pic{font-size:44px;line-height:1.1;text-align:center}
+.q .qt{font-family:var(--f-en);font-weight:700;font-size:18px;direction:ltr;text-align:left;line-height:1.5;overflow-wrap:anywhere}
+.q .tagi{font-size:12px;color:var(--muted);direction:rtl}
+.blank{display:inline-block;min-width:3.2ch;border-bottom:2.5px solid var(--muted);text-align:center;padding-inline:4px;margin-inline:2px}
+.blank.f-ok{border-color:var(--green);color:var(--green)}.blank.f-bad{border-color:var(--red);color:var(--red)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}
+.opt{font-family:var(--f-en);font-weight:700;font-size:16px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;max-width:100%;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.sel{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.opt.right{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.opt:disabled{cursor:default}
+.letter{min-width:52px;text-align:center;font-size:20px}
+.ans{display:flex;gap:8px;direction:ltr}
+.ans input{flex:1;min-width:0;font-family:var(--f-en);font-weight:700;font-size:17px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:10px 18px;font-weight:600;min-height:44px}
+html[data-theme="dark"] .btn{color:#10172e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#10172e}}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.fb{font-size:14.5px;border-radius:10px;padding:8px 12px}
+.fb.ok{background:var(--green-soft);color:var(--green)}
+.fb.bad{background:var(--red-soft);color:var(--red)}
+.fb .m{font-family:var(--f-en);font-weight:800;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.pool,.built{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;min-height:48px;padding:6px;border-radius:10px}
+.built{border:1.5px dashed var(--line);align-items:center}
+.chip{font-family:var(--f-en);font-weight:700;font-size:16px;background:var(--blue-soft);color:var(--blue);border:0;border-radius:8px;padding:8px 12px;min-height:40px}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* finish card */
+.done{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;text-align:center;justify-items:center}
+.score{font-family:var(--f-en);font-weight:800;font-size:46px;line-height:1;color:var(--green)}
+.done p{margin:0;color:var(--muted)}
+.wrong-list{display:grid;gap:8px;width:100%;text-align:start;margin-top:6px}
+.wl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+.wl .qt{font-family:var(--f-en);font-weight:700;direction:ltr;text-align:left}
+.nb{font-family:var(--f-en);color:var(--muted);font-size:13px;direction:ltr;text-align:left}
+.why{margin-top:6px;color:var(--ink);line-height:1.7}
+.why strong{color:var(--muted);font-weight:600}
+.en2{font-family:var(--f-en);font-weight:700;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.hint{color:var(--muted);font-size:14px;text-align:center;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div id="app" dir="rtl" lang="ar"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs) {
+    const v = attrs[k];
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(c)); }
+  return e;
+}
+const norm = s => String(s).toLowerCase().replace(/[’‘`]/g, "'")
+  .replace(/\b(is|are|was|were|do|does|did|has|have|should|could|would|can) not\b/g, "$1n't")
+  .replace(/\bcannot\b/g, "can't").replace(/\bi am\b/g, "i'm")
+  .replace(/[.,!?;:]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* ---------- question builders ---------- */
+const mc  = (q, o, a, extra = {}) => ({ t: 'mc', q, o, a, ...extra });
+const pic = (p, q, o, a) => ({ t: 'mc', p, q, o, a });
+const ltr = (q, o, a) => ({ t: 'mc', q, o, a, letters: true });
+const tx  = (q, a, tag) => ({ t: 'tx', q, a: [].concat(a), tag });
+const ro  = (w, a) => ({ t: 'ro', w, a: [].concat(a) });
+const grp = (sec, title, items) => ({ sec, title, items });
+
+/* ---------- content ---------- */
+const UNITS = [
+ { id: 1, c: 'green', title: 'Are you here on vacation?', groups: [
+  grp('Grammar', 'A. Choose the correct answer.', [
+    mc('Riyadh ___ in Saudi Arabia.', ['is','are','am'], 'is'),
+    mc('I ___ a doctor.', ["isn't","aren't","am n't"], "am n't", { note: "الصيغة الصحيحة: I'm not / I am not" }),
+    mc('Aisha and Fadwa ___ at the mall.', ['is','are','am'], 'are'),
+    mc('Who ___ your teacher?', ['is','are','am'], 'is'),
+    mc('___ old are you?', ['How','What','Where'], 'How')]),
+  grp('Grammar', 'B. Do as shown between brackets.', [
+    tx("(correct)  Dubai aren't in Egypt.", ["Dubai isn't in Egypt"], 'صحّحي الخطأ'),
+    tx('(correct)  When is your name?', ['What is your name', "What's your name"], 'صحّحي الخطأ'),
+    tx('(short answer)  Is he a doctor?  →  No, ...', ["No, he isn't", "No, he's not"], 'إجابة قصيرة'),
+    tx('(short answer)  Are you from Oman?  →  Yes, ...', ['Yes, I am'], 'إجابة قصيرة'),
+    tx("(Yes or No question)  Mahmoud isn't in the kitchen.", ['Is Mahmoud in the kitchen'], 'حوّلي إلى سؤال'),
+    tx('(Yes or No question)  They are at the mall.', ['Are they at the mall'], 'حوّلي إلى سؤال'),
+    ro(['are','Where','from','you'], ['Where are you from']),
+    ro(['are','How','you'], ['How are you']),
+    pic('🍎📚', 'The apple is ___ the book.', ['between','far from','on'], 'on'),
+    pic('👧🌳', 'Nora is ___ the tree.', ['on','near','across from'], 'near')]),
+  grp('Vocabulary', 'A. Choose the missing letter.', [
+    ltr('During his summer ___acation, he visited Dubai.', ['v','a','d'], 'v'),
+    ltr('I had just returned from the Cannes Film Fe___tival.', ['q','s','w'], 's')]),
+  grp('Vocabulary', 'B. Write the correct word under each picture.', [
+    pic('🏨', 'What is it?', ['elevator','castle','hotel','credit card'], 'hotel'),
+    pic('🛗', 'What is it?', ['elevator','castle','hotel','credit card'], 'elevator'),
+    pic('🏰', 'What is it?', ['elevator','castle','hotel','credit card'], 'castle'),
+    pic('💳', 'What is it?', ['elevator','castle','hotel','credit card'], 'credit card')])
+ ]},
+ { id: 2, c: 'orange', title: 'What are they making?', groups: [
+  grp('Grammar', 'A. Choose the correct answer.', [
+    mc('___ the book please.', ['open','opening','opened'], 'open'),
+    mc('Are you ___ ?', ['sleep','sleeping','sleeps'], 'sleeping'),
+    mc('Sara is ___ a cake.', ['make','makes','making'], 'making'),
+    mc("Don't ___ junk food.", ['eat','eats','eating'], 'eat'),
+    mc('I ___ martial arts films.', ['liking','likes','like'], 'like'),
+    mc('The pizza ___ good.', ['smell','smells','smelling'], 'smells')]),
+  grp('Grammar', 'B. Do as shown between brackets.', [
+    tx('(Correct)  Closing the window please.', ['Close the window please','Close the window'], 'صحّحي الخطأ'),
+    tx('(Correct)  I wanting a new cell phone.', ['I want a new cell phone'], 'صحّحي الخطأ'),
+    tx('(Give the negative)  Feed the fish.', ["Don't feed the fish"], 'حوّلي إلى النفي'),
+    tx('(Give the negative)  Sit down.', ["Don't sit down"], 'حوّلي إلى النفي'),
+    tx('(Yes or No question)  They are working now.', ['Are they working now'], 'حوّلي إلى سؤال'),
+    tx('(Yes or No question)  He is wearing jeans.', ['Is he wearing jeans'], 'حوّلي إلى سؤال'),
+    ro(['doing','what','you','are'], ['What are you doing']),
+    pic('🎬', "The cameraman is filming the scene. He's standing ___ the camera.", ['over','behind'], 'behind'),
+    pic('🚓', 'The thieves are getting ___ in a fast car.', ['in front of','away'], 'away')]),
+  grp('Vocabulary', 'A. Match.', [
+    mc('The director ...', ['is telling the actors what to do.','is holding the camera.','is cutting the film scene.','are doing a martial arts scene.'], 'is telling the actors what to do.'),
+    mc('The film editor ...', ['is telling the actors what to do.','is holding the camera.','is cutting the film scene.','are doing a martial arts scene.'], 'is cutting the film scene.'),
+    mc('The actors ...', ['is telling the actors what to do.','is holding the camera.','is cutting the film scene.','are doing a martial arts scene.'], 'are doing a martial arts scene.'),
+    mc('The camera operator ...', ['is telling the actors what to do.','is holding the camera.','is cutting the film scene.','are doing a martial arts scene.'], 'is holding the camera.')]),
+  grp('Vocabulary', 'B. Write the correct word under each picture.', [
+    pic('📹', 'What is it?', ['ladder','karate','webcam','volcano'], 'webcam'),
+    pic('🌋', 'What is it?', ['ladder','karate','webcam','volcano'], 'volcano'),
+    pic('🪜', 'What is it?', ['ladder','karate','webcam','volcano'], 'ladder'),
+    pic('🥋', 'What is it?', ['ladder','karate','webcam','volcano'], 'karate')])
+ ]},
+ { id: 3, c: 'green', title: "Who's who?", groups: [
+  grp('Grammar', 'A. Choose the correct answer.', [
+    mc('Omar ___ at hospital.', ['work','works','working'], 'works'),
+    mc('My uncle is a writer. He ___ history books.', ['write','writes','writing'], 'writes'),
+    mc('They ___ read the story.', ["doesn't","aren't","don't"], "don't"),
+    mc('A doctor is someone ___ treats sick people.', ['who','which','where'], 'who'),
+    mc('My father buys a car ___ is BMW.', ['who','which','where'], 'which'),
+    mc('A journalist is someone ___ writes for a newspaper.', ['where','which','who'], 'who')]),
+  grp('Grammar', 'B. Do as shown between brackets.', [
+    tx('(Correct)  You watches TV everyday.', ['You watch TV everyday','You watch TV every day'], 'صحّحي الخطأ'),
+    tx("(Correct)  Salem don't eat late at night.", ["Salem doesn't eat late at night"], 'صحّحي الخطأ'),
+    tx('(make a question)  Khalid works in a bank.  →  Where ...', ['Where does Khalid work','does Khalid work'], 'كوّني سؤالًا'),
+    tx('(make a question)  Ali plays football after school.  →  When ...', ['When does Ali play football','does Ali play football'], 'كوّني سؤالًا'),
+    tx('(Yes or No question)  Noura speaks English.', ['Does Noura speak English'], 'حوّلي إلى سؤال'),
+    tx('(Give the negative)  We write the H.W.', ["We don't write the H.W."], 'حوّلي إلى النفي')]),
+  grp('Vocabulary', 'A. Choose the correct answer.', [
+    mc('Helps customers on the phone.', ['call center','doctor','teacher'], 'call center'),
+    mc('Arranges trips.', ['nurse','travel agent','graphic designer'], 'travel agent'),
+    mc('Takes care of sick people.', ['policeman','director','nurse'], 'nurse'),
+    mc('Sells things to customers.', ['salesperson','actor','driver'], 'salesperson')]),
+  grp('Vocabulary', 'B. Write the missing letters under each picture.', [
+    Object.assign(pic('👷', 'en___ineer', ['g','j','q','p'], 'g'), { letters: true }),
+    Object.assign(pic('🧑‍✈️', 'Pi___ot', ['l','i','t','r'], 'l'), { letters: true }),
+    Object.assign(pic('👨‍🍳', 'Che___', ['f','t','s','k'], 'f'), { letters: true }),
+    Object.assign(pic('🦷', 'de___tist', ['n','m','r','h'], 'n'), { letters: true })])
+ ]},
+ { id: 4, c: 'orange', title: 'Favorite Pastimes', groups: [
+  grp('Grammar', 'A. Choose the correct answer.', [
+    mc('How often ___ you work out?', ['do','does','is'], 'do'),
+    mc('He knows how to ___ a plane.', ['flying','flies','fly'], 'fly'),
+    mc('Ali usually ___ French classes.', ['take','takes','taking'], 'takes'),
+    mc('They like ___ videogames.', ['play','plays','playing'], 'playing'),
+    mc('I prefer to ___ coffee.', ['drinks','drinking','drink'], 'drink')]),
+  grp('Grammar', 'B. Do as shown between brackets.', [
+    tx('(Correct)  Sara enjoys read stories.', ['Sara enjoys reading stories'], 'صحّحي الخطأ'),
+    tx("(Correct)  I'd love to travelled around the world.", ["I'd love to travel around the world"], 'صحّحي الخطأ'),
+    tx('Put the adverb in the correct place.  Jamal is late for school.  (always)', ['Jamal is always late for school'], 'ضعي ظرف التكرار'),
+    tx('Put the adverb in the correct place.  They hang out with other people.  (never)', ['They never hang out with other people'], 'ضعي ظرف التكرار'),
+    ro(['sometimes','She','dinner','cooks'], ['She sometimes cooks dinner','Sometimes she cooks dinner']),
+    ro(['seldom','watches','TV','Ahmad'], ['Ahmad seldom watches TV'])]),
+  grp('Vocabulary', 'A. Write the opposite of these words.', [
+    tx('unusual ≠', ['usual','common','normal'], 'المضاد'),
+    tx('exciting ≠', ['boring'], 'المضاد'),
+    tx('dangerous ≠', ['safe'], 'المضاد')]),
+  grp('Vocabulary', 'B. Find out the odd words.', [
+    mc('Which is the odd word?', ['work out','exercise','cook'], 'cook'),
+    mc('Which is the odd word?', ['painting','studying','drawing'], 'studying'),
+    mc('Which is the odd word?', ["can't stand",'enjoy','love'], "can't stand"),
+    mc('Which is the odd word?', ['hang out','pray','travel'], 'pray')]),
+  grp('Vocabulary', 'C. Choose the missing letter.', [
+    ltr('Skateboarding is an exciting hob___y.', ['b','k','y'], 'b'),
+    ltr("What's your favorite pas___ime?", ['f','d','t'], 't'),
+    ltr('The ___hotographer knows how to take photos.', ['p','s','z'], 'p'),
+    ltr('Aero___odels can even perform aerobatics in the sky!', ['i','m','o'], 'm')])
+ ]},
+ { id: 5, c: 'blue', title: 'Is there any ice-cream?', groups: [
+  grp('Grammar', 'A. Choose the correct answer.', [
+    mc('I would like ___ cup of coffee.', ['a','an','some'], 'a'),
+    mc('There are ___ burgers.', ['some','any','a'], 'some'),
+    mc("We don't like the soup. It's ___ salty.", ['too','enough','many'], 'too'),
+    mc('The tea is hot ___. I can drink it.', ['too','enough','much'], 'enough'),
+    mc("I don't have ___ time to cook dinner.", ['too','many','enough'], 'enough'),
+    mc("It's difficult to study when there's too ___ noise outside.", ['many','much','some'], 'much')]),
+  grp('Grammar', 'B. Do as shown between brackets.', [
+    tx('(correct)  Omar has too much friends.', ['Omar has too many friends'], 'صحّحي الخطأ'),
+    tx("(correct)  I don't have too money to buy this watch.", ["I don't have enough money to buy this watch"], 'صحّحي الخطأ'),
+    tx('(correct)  Ahmad eats a orange.', ['Ahmad eats an orange'], 'صحّحي الخطأ'),
+    tx('(correct)  Are there some eggs?', ['Are there any eggs'], 'صحّحي الخطأ'),
+    tx('(make a question)  There are some cookies.', ['Are there any cookies'], 'كوّني سؤالًا'),
+    tx('(make a question)  There is some juice.', ['Is there any juice'], 'كوّني سؤالًا'),
+    tx('(answer)  Is there any milk?  →  No, ...', ["No, there isn't","No, there isn't any milk"], 'أجيبي'),
+    tx('(answer)  Are there any fries?  →  Yes, ...', ['Yes, there are','Yes, there are some fries'], 'أجيبي'),
+    mc('water', ['Count (C)','Noncount (N)'], 'Noncount (N)'),
+    mc('sugar', ['Count (C)','Noncount (N)'], 'Noncount (N)'),
+    mc('books', ['Count (C)','Noncount (N)'], 'Count (C)'),
+    mc('tomatoes', ['Count (C)','Noncount (N)'], 'Count (C)'),
+    mc('pasta', ['Count (C)','Noncount (N)'], 'Noncount (N)'),
+    mc('carrots', ['Count (C)','Noncount (N)'], 'Count (C)')]),
+  grp('Vocabulary', 'A. Write the missing letter for each picture.', [
+    Object.assign(pic('🦐', 'Shri___p', ['m','n','r','b'], 'm'), { letters: true }),
+    Object.assign(pic('🥩', 'S___eak', ['t','d','p','k'], 't'), { letters: true }),
+    Object.assign(pic('🍲', '___oup', ['s','z','c','t'], 's'), { letters: true }),
+    Object.assign(pic('🥪', 'San___wich', ['d','b','t','p'], 'd'), { letters: true })]),
+  grp('Vocabulary', 'B. Find the odd words.', [
+    mc('Which is the odd word?', ['Dessert','banana','sweet'], 'banana'),
+    mc('Which is the odd word?', ['flour','Beverages','drinks'], 'flour')]),
+  grp('Vocabulary', 'C. Unscramble the food words.', [
+    tx('eeffoc', ['coffee'], 'رتّبي الحروف'),
+    tx('klim', ['milk'], 'رتّبي الحروف'),
+    tx('tapsa', ['pasta'], 'رتّبي الحروف'),
+    tx('crie', ['rice'], 'رتّبي الحروف')])
+ ]},
+ { id: 6, c: 'blue', title: 'What was it like?', groups: [
+  grp('Grammar', 'A. Choose the correct answer.', [
+    mc('Where ___ the football game?', ['was','were','am'], 'was'),
+    mc('They ___ at school.', ['was','were','do'], 'were'),
+    mc('Omar ___ Math yesterday.', ['study','studied','studying'], 'studied'),
+    mc('The museum was ___ great.', ['very','too','X'], 'very'),
+    mc('Did you ___ T.V this morning?', ['watch','watched','watching'], 'watch'),
+    mc('What did she ___ on Sunday?', ['does','do','did'], 'do')]),
+  grp('Grammar', 'B. Do as shown between brackets.', [
+    tx('(Correct)  Noura win the game last month.', ['Noura won the game last month'], 'صحّحي الخطأ'),
+    tx('(Correct)  The exhibit were very interesting.', ['The exhibit was very interesting'], 'صحّحي الخطأ'),
+    tx('(answer)  Were the players good?  →  No, ...', ["No, they weren't"], 'أجيبي'),
+    tx('(answer)  Was the game exciting?  →  Yes, ...', ['Yes, it was'], 'أجيبي'),
+    tx('(Yes or No question)  Ali played football.', ['Did Ali play football'], 'حوّلي إلى سؤال'),
+    tx('(Yes or No question)  They went to the park.', ['Did they go to the park'], 'حوّلي إلى سؤال'),
+    ro(['was','exciting','the','movie','very'], ['The movie was very exciting']),
+    tx('(use a different intensifier)  The elephant was very big.', ['The elephant was really big','The elephant was extremely big','The elephant was so big'], 'استخدمي كلمة تقوية أخرى'),
+    tx('(use a different intensifier)  This hat was very small.', ['This hat was too small','This hat was really small','This hat was extremely small','This hat was so small'], 'استخدمي كلمة تقوية أخرى'),
+    tx('(use very)  He is clever.', ['He is very clever'], 'استخدمي very')]),
+  grp('Vocabulary', '1. Write the correct word under each picture.', [
+    pic('🦖', 'What is it?', ['guide','ticket','stadium','museum'], 'museum'),
+    pic('🎫', 'What is it?', ['guide','ticket','stadium','museum'], 'ticket'),
+    pic('🧑‍🏫', 'What is it?', ['guide','ticket','stadium','museum'], 'guide'),
+    pic('🏟️', 'What is it?', ['guide','ticket','stadium','museum'], 'stadium')]),
+  grp('Vocabulary', '2. Write the missing letters.', [
+    ltr('The word calligra___hy means "beautiful writing."', ['p','o','h'], 'p'),
+    ltr('A piz___eria is a restaurant that sells pizza.', ['d','z','q'], 'z')]),
+  grp('Vocabulary', '3. Choose the correct opposite of these words.', [
+    mc('exciting ≠', ['easy','boring','happy'], 'boring'),
+    mc('calm ≠', ['nervous','funny','sad'], 'nervous')])
+ ]},
+ { id: 7, c: 'green', title: 'What happened?', groups: [
+  grp('Grammar', 'A. Choose the correct answer.', [
+    mc('There ___ a book on the table.', ['was','were','are'], 'was'),
+    mc('There ___ many stores around here.', ['was','were','do'], 'were'),
+    mc('Do you want ___ to eat?', ['someone','no one','anything'], 'anything'),
+    mc('I know ___ who gives yoga lessons.', ['something','anything','someone'], 'someone'),
+    mc('She was scared ___ he was driving too fast.', ['so','because','to'], 'because'),
+    mc("I don't have a driver's license.  —  ___ do I.", ['Neither','So','more'], 'Neither')]),
+  grp('Grammar', 'B. Do as shown between brackets.', [
+    tx('(Correct)  There were a party last night.', ['There was a party last night'], 'صحّحي الخطأ'),
+    tx("(Correct)  Ali didn't eat something for dinner.", ["Ali didn't eat anything for dinner"], 'صحّحي الخطأ'),
+    tx("(Correct)  I'm not tired right now.  —  So am I.", ['Neither am I'], 'صحّحي الخطأ'),
+    ro(['wrote','Ahlam','2','days','a','test','ago'], ['Ahlam wrote a test 2 days ago','2 days ago Ahlam wrote a test']),
+    tx('(use So)  No one was hurt. I am extremely relieved.', ['No one was hurt so I am extremely relieved',"No one was hurt so I'm extremely relieved"], 'اربطي بـ so'),
+    tx("(agree with the statement: so / neither)  I didn't see anything.", ['Neither did I'], 'عبّري عن الموافقة')]),
+  grp('Vocabulary', 'A. Match the words with their meaning.', [
+    mc('injury', ['Hurt from an accident','Payment for cost of an accident','Where two roads cross','Someone who saw an event'], 'Hurt from an accident'),
+    mc('witness', ['Hurt from an accident','Payment for cost of an accident','Where two roads cross','Someone who saw an event'], 'Someone who saw an event'),
+    mc('intersection', ['Hurt from an accident','Payment for cost of an accident','Where two roads cross','Someone who saw an event'], 'Where two roads cross'),
+    mc('insurance', ['Hurt from an accident','Payment for cost of an accident','Where two roads cross','Someone who saw an event'], 'Payment for cost of an accident')]),
+  grp('Vocabulary', 'B. Write the correct word under each picture.', [
+    pic('😄', 'How does he feel?', ['angry','happy','scared','sleepy'], 'happy'),
+    pic('🥱', 'How does she feel?', ['angry','happy','scared','sleepy'], 'sleepy'),
+    pic('😠', 'How does he feel?', ['angry','happy','scared','sleepy'], 'angry'),
+    pic('😨', 'How does he feel?', ['angry','happy','scared','sleepy'], 'scared')]),
+  grp('Vocabulary', 'C. Choose the correct missing letters.', [
+    ltr("I'm so relie___ed to find you.", ['v','p','r'], 'v'),
+    ltr("She's wor___ied about her grades.", ['d','r','e'], 'r'),
+    ltr("He didn't see the sto___ sign.", ['j','k','p'], 'p')]),
+  grp('Vocabulary', 'D. Find the odd words.', [
+    mc('Feelings:', ['nervous','tired','bus'], 'bus'),
+    mc('House parts:', ['living room','police','balcony'], 'police'),
+    mc('Family:', ['Sad','daughter','mother'], 'Sad')])
+ ]},
+ { id: 8, c: 'orange', title: "What's wrong?", groups: [
+  grp('Grammar', 'A. Choose the correct answer.', [
+    mc("You shouldn't ___ too much chocolate.", ['ate','eat','eating'], 'eat'),
+    mc('He should ___ to the dentist.', ['go','went','goes'], 'go'),
+    mc('I buy a new bag. ___ bag is black.', ['my','I','mine'], 'my'),
+    mc('What do you do ___ you have a headache?', ['where','why','when'], 'when'),
+    mc("This is my brother's ball. It is ___.", ['his','hers','its'], 'his'),
+    mc('___ house is big.', ['Your','You','Yours'], 'Your')]),
+  grp('Grammar', 'B. Do as shown between brackets.', [
+    tx('(correct)  They should drinks warm liquids.', ['They should drink warm liquids'], 'صحّحي الخطأ'),
+    tx("(correct)  Ali shouldn't eats junk food.", ["Ali shouldn't eat junk food"], 'صحّحي الخطأ'),
+    tx('(correct)  What do you do where you have a flu?', ['What do you do when you have a flu','What do you do when you have the flu'], 'صحّحي الخطأ'),
+    tx('(correct)  Our bird is noisy. The bird is our.', ['The bird is ours'], 'صحّحي الخطأ'),
+    mc('This is my book. This book is ___', ['mine','me','my'], 'mine'),
+    mc('___ car is old. The car is theirs.', ['They','Their','Theirs'], 'Their')]),
+  grp('Vocabulary', 'A. Choose the missing letters.', [
+    ltr('I feel terrible. I have a stomachac___e.', ['h','j','w'], 'h'),
+    ltr('The symptoms of both a col___ and the flu are very similar.', ['s','d','x'], 'd'),
+    ltr('You should stay in bed and ___est.', ['k','u','r'], 'r'),
+    ltr('Amal is snee___ing a lot and has a runny nose.', ['d','z','y'], 'z')]),
+  grp('Vocabulary', 'B. Choose the correct answer.', [
+    mc('My tooth hurts. I have a ___.', ['backache','toothache','sneezing'], 'toothache'),
+    mc('Badria is always ___. She should take vitamins every day.', ['tired','playing','aspirin'], 'tired'),
+    mc('I think you have the ___. You should drink a lot of liquids.', ['flu','temperature','sick'], 'flu')]),
+  grp('Vocabulary', 'C. Find the odd word.', [
+    mc('Which is the odd word?', ['eye','knee','flu'], 'flu'),
+    mc('Which is the odd word?', ['seafood','steak','hand'], 'hand'),
+    mc('Which is the odd word?', ['sore throat','mouth','earache'], 'mouth'),
+    mc('Which is the odd word?', ['headache','back','foot'], 'headache')]),
+  grp('Vocabulary', 'D. Choose the opposite of these words.', [
+    mc('excited ≠', ['bored','hot','sick'], 'bored'),
+    mc('strong ≠', ['angry','afraid','weak'], 'weak'),
+    mc('sick ≠', ['tired','fine','sleepy'], 'fine')]),
+  grp('Vocabulary', 'E. Write the correct word under each picture.', [
+    pic('🤕', 'What is it?', ['earache','buffet','headache','shoulders','vaccination'], 'headache'),
+    pic('🍽️', 'What is it?', ['earache','buffet','headache','shoulders','vaccination'], 'buffet'),
+    pic('👂', 'What is it?', ['earache','buffet','headache','shoulders','vaccination'], 'earache'),
+    pic('💉', 'What is it?', ['earache','buffet','headache','shoulders','vaccination'], 'vaccination'),
+    pic('🤷', 'What is it?', ['earache','buffet','headache','shoulders','vaccination'], 'shoulders')]),
+  grp('Vocabulary', 'F. Write the missing letter.', [
+    Object.assign(pic('💪', 'ar___', ['m','n','r','w'], 'm'), { letters: true }),
+    Object.assign(pic('🤧', 'Cou___h', ['g','j','k','q'], 'g'), { letters: true })])
+ ]}
+];
+
+const TESTS = [
+ { id: 1, title: 'اختبار الفترة الأولى', sub: 'من الوحدات 1 إلى 3', qs: [
+  { n: 7,  ...mc('___ are you?', ['How','What','Where'], 'How') },
+  { n: 8,  ...mc('My brother buys a car ___ is BMW.', ['Who','Which','What'], 'Which') },
+  { n: 9,  ...mc('Amal is ___ a cookies.', ['make','making','makes'], 'making') },
+  { n: 10, ...mc('John ___ at hospital.', ['work','works','working'], 'works') },
+  { n: 11, ...mc('A journalist is someone ___ writes for a newspaper.', ['where','which','who'], 'who') },
+  { n: 12, ...mc('The pizza ___ good.', ['smell','smells','smelling'], 'smells') },
+  { n: 13, ...mc('They ___ read the story.', ["doesn't","aren't","don't"], "don't") },
+  { n: 14, ...pic('🛗', 'Write the correct word under the picture.', ['ladder','escalator','elevator'], 'elevator') },
+  { n: 15, ...pic('💳', 'Write the correct word under the picture.', ['bank','credit card','book'], 'credit card') },
+  { n: 16, ...pic('🧑‍✈️', 'Write the correct word under the picture.', ['pilot','police man','chef'], 'pilot') },
+  { n: 17, ...pic('📹', 'Write the correct word under the picture.', ['video','webcam','TV'], 'webcam') },
+  { n: 18, ...pic('🌋', 'Write the correct word under the picture.', ['run','air','volcano'], 'volcano') },
+  { n: 19, ...pic('🥋', 'Write the correct word under the picture.', ['translator','karate','reader'], 'karate') },
+  { n: 20, ...mc('Takes care of sick people.', ['nurse','engineer','policeman'], 'nurse') },
+  { n: 21, ...mc('The ___ is telling the actors what to do.', ['stuntman','director','actor'], 'director') },
+  { n: 22, ...ltr('During his summer ___acation, he visited Dubai.', ['v','d','s'], 'v') },
+  { n: 23, ...ltr('I want to be a newspaper ___ournalist.', ['p','c','j'], 'j') },
+  { n: 24, ...pic('👨‍🍳', 'Che___', ['s','y','f'], 'f'), letters: true },
+  { n: 25, ...pic('📷', 'Ca___era', ['n','m','h'], 'm'), letters: true }
+ ]},
+ { id: 2, title: 'اختبار الفترة الثانية', sub: 'من الوحدات 4 إلى 6', qs: [
+  { n: 3,  ...mc('The ___ took their order.', ['doctor','chef','waiter'], 'waiter') },
+  { n: 7,  ...mc('How often ___ you work out?', ['do','does','is'], 'do') },
+  { n: 8,  ...mc('Where ___ the football game?', ['am','was','were'], 'was') },
+  { n: 9,  ...mc('Omar ___ Math yesterday.', ['study','studying','studied'], 'studied') },
+  { n: 10, ...mc('The tea is hot ___. I can drink it.', ['too','enough','much'], 'enough') },
+  { n: 11, ...mc('There are ___ burgers.', ['some','any','a'], 'some') },
+  { n: 12, ...mc('I prefer to ___ coffee.', ['drinks','drink','drinking'], 'drink') },
+  { n: 13, ...pic('🦐', 'Choose the correct word.', ['shrimp','fish','cat'], 'shrimp') },
+  { n: 14, ...pic('🎫', 'Choose the correct word.', ['paper','ticket','book'], 'ticket') },
+  { n: 15, ...pic('🥪', 'Choose the correct word.', ['apple','tea','sandwich'], 'sandwich') },
+  { n: 16, ...pic('😄', 'Choose the correct word.', ['sad','happy','sleepy'], 'happy') },
+  { n: 17, ...pic('🍦', 'Choose the correct word.', ['ice cream','water','milk'], 'ice cream') },
+  { n: 18, ...pic('🌋', 'Choose the correct word.', ['car','volcano','sky'], 'volcano') },
+  { n: 19, ...ltr('Skateboarding is an exciting hob___y.', ['r','d','b'], 'b') },
+  { n: 20, ...ltr("What's your favourite pas___ime?", ['j','t','h'], 't') },
+  { n: 21, ...ltr('The word calligra___hy means "beautiful writing."', ['p','y','v'], 'p') },
+  { n: 22, ...ltr('piz___eria is a restaurant that sells pizza.', ['s','z','c'], 'z') }
+ ]}
+];
+
+/* ---------- explanations (shown with the answer) ---------- */
+const WHY = {
+ 1: [
+  'Riyadh اسم مفرد (شيء واحد)، ومع المفرد الغائب نستخدم is.',
+  'مع الضمير I نستخدم am فقط، فنقول I am not أو I\'m not.',
+  'Aisha and Fadwa فاعل جمع (شخصان)، ومع الجمع نستخدم are.',
+  'Who هنا تسأل عن شخص واحد (your teacher)، فنستخدم is.',
+  'للسؤال عن العمر نقول How old are you?',
+  'Dubai اسم مفرد فنستخدم isn\'t، وليس aren\'t التي للجمع.',
+  'للسؤال عن الاسم نستخدم What، أما When فهي للسؤال عن الوقت.',
+  'السؤال بـ is والإجابة بالنفي، فنكرر الفعل: No, he isn\'t.',
+  'السؤال Are you والإجابة بالإثبات، فنقول Yes, I am (مع I نستخدم am).',
+  'لتحويل الجملة إلى سؤال نقدّم is على الفاعل ونحذف not.',
+  'لتحويل الجملة إلى سؤال نقدّم are على الفاعل They.',
+  'ترتيب السؤال: كلمة الاستفهام، ثم الفعل are، ثم الفاعل you، ثم from.',
+  'ترتيب السؤال: كلمة الاستفهام How، ثم الفعل are، ثم الفاعل you.',
+  'في الصورة التفاحة فوق الكتاب، لذلك نستخدم on.',
+  'في الصورة نورا قريبة من الشجرة وليست فوقها، لذلك نستخدم near.',
+  'الكلمة هي vacation (إجازة) وتبدأ بحرف v.',
+  'الكلمة هي festival (مهرجان) وتُكتب بحرف s بعد Fe.',
+  'الصورة لمبنى فندق، وهو hotel.',
+  'الصورة لمصعد كهربائي، وهو elevator.',
+  'الصورة لقلعة، وهي castle.',
+  'الصورة لبطاقة بنكية، وهي credit card.'],
+ 2: [
+  'هذه جملة أمر، والأمر يبدأ بالفعل في صورته الأولى بدون ing أو ed.',
+  'بعد Are you نستخدم الفعل مع ing لأن الحدث يجري الآن (المضارع المستمر).',
+  'بعد is نستخدم الفعل مع ing لأن الحدث يجري الآن: is making.',
+  'بعد Don\'t نستخدم الفعل في صورته الأولى بدون s أو ing.',
+  'الفاعل I، ومع I نستخدم الفعل بدون s. والفعل like لا يأتي مع ing في هذه الجملة.',
+  'The pizza اسم مفرد غائب، وهنا الفعل smell رابط للحواس يأتي في المضارع البسيط مع s.',
+  'جملة الأمر تبدأ بالفعل في صورته الأولى: Close.',
+  'الفعل want من أفعال الرغبة، ولا يأتي مع ing. نقول I want.',
+  'النهي يكون بـ Don\'t + الفعل في صورته الأولى: Don\'t feed the fish.',
+  'النهي يكون بـ Don\'t + الفعل في صورته الأولى: Don\'t sit down.',
+  'في المضارع المستمر نحوّل الجملة إلى سؤال بتقديم are على الفاعل.',
+  'في المضارع المستمر نحوّل الجملة إلى سؤال بتقديم is على الفاعل He.',
+  'للسؤال عما يجري الآن نقول What are you doing؟ بالترتيب: What + are + you + doing.',
+  'المصوّر يقف خلف الكاميرا، وbehind تعني خلف.',
+  'اللصوص يهربون، والتعبير getting away يعني الهروب.',
+  'المخرج هو من يوجّه الممثلين ويخبرهم ماذا يفعلون.',
+  'المونتير film editor هو من يقص مشاهد الفيلم ويقطّعها.',
+  'الممثلون actors هم من يؤدون مشهد الفنون القتالية.',
+  'مشغّل الكاميرا camera operator هو من يحمل الكاميرا.',
+  'الصورة لكاميرا ويب، وهي webcam.',
+  'الصورة لبركان، وهو volcano.',
+  'الصورة لسلّم، وهو ladder.',
+  'الصورة لرياضة الكاراتيه، وهي karate.'],
+ 3: [
+  'Omar فاعل مفرد غائب، فنضيف s للفعل في المضارع البسيط: works.',
+  'He فاعل مفرد غائب، فنضيف s للفعل في المضارع البسيط: writes.',
+  'They جمع، وننفي مع الجمع بـ don\'t.',
+  'نستخدم who للأشخاص، والطبيب شخص.',
+  'نستخدم which للأشياء، والسيارة شيء.',
+  'نستخدم who للأشخاص، والصحفي شخص.',
+  'مع الفاعل You نستخدم الفعل بدون s: watch.',
+  'Salem فاعل مفرد غائب، وننفي معه بـ doesn\'t وليس don\'t.',
+  'Where للسؤال عن المكان. ومع الفاعل المفرد Khalid نستخدم does ثم الفعل في صورته الأولى.',
+  'When للسؤال عن الوقت. ومع الفاعل المفرد Ali نستخدم does ثم الفعل في صورته الأولى.',
+  'لسؤال نعم أو لا في المضارع البسيط نبدأ بـ Does مع المفرد الغائب، ثم الفعل في صورته الأولى بدون s.',
+  'مع الفاعل We ننفي بـ don\'t ثم الفعل في صورته الأولى.',
+  'الذي يساعد العملاء عبر الهاتف يعمل في مركز اتصال call center.',
+  'الذي ينظّم الرحلات هو وكيل السفر travel agent.',
+  'الذي يعتني بالمرضى هو الممرض nurse.',
+  'الذي يبيع الأشياء للزبائن هو البائع salesperson.',
+  'الكلمة engineer (مهندس) وتُكتب بحرف g بعد en.',
+  'الكلمة pilot (طيّار) وتُكتب بحرف l بعد Pi.',
+  'الكلمة chef (طبّاخ) وتنتهي بحرف f.',
+  'الكلمة dentist (طبيب أسنان) وتُكتب بحرف n بعد de.'],
+ 4: [
+  'السؤال How often (كم مرة) مع you يستخدم do.',
+  'بعد how to نستخدم الفعل في صورته الأولى: how to fly.',
+  'Ali فاعل مفرد غائب، وusually ظرف تكرار، فنضيف s للفعل: takes.',
+  'بعد الفعل like نستخدم الفعل مع ing: like playing.',
+  'بعد prefer to نستخدم الفعل في صورته الأولى: prefer to drink.',
+  'بعد الفعل enjoy نستخدم الفعل مع ing: enjoys reading.',
+  'بعد I\'d love to (أي I would love to) نستخدم الفعل في صورته الأولى: travel.',
+  'ظرف التكرار يأتي بعد فعل to be، والفعل هنا is: is always late.',
+  'ظرف التكرار يأتي قبل الفعل الرئيسي: never hang out.',
+  'ظرف التكرار يأتي بعد الفاعل وقبل الفعل الرئيسي: She sometimes cooks.',
+  'ظرف التكرار يأتي بعد الفاعل وقبل الفعل الرئيسي: Ahmad seldom watches TV.',
+  'عكس unusual (غير معتاد) هو usual أو common (معتاد).',
+  'عكس exciting (مثير) هو boring (ممل).',
+  'عكس dangerous (خطير) هو safe (آمن).',
+  'work out وexercise من الرياضة، أما cook فهي الطبخ.',
+  'painting وdrawing من الفنون، أما studying فهي الدراسة.',
+  'enjoy وlove تعبّر عن الحب، أما can\'t stand فتعبّر عن الكره.',
+  'hang out وtravel من أنشطة وقت الفراغ، أما pray فهي عبادة.',
+  'الكلمة hobby (هواية) وتُكتب بحرف b.',
+  'الكلمة pastime (نشاط ممتع في وقت الفراغ) وتُكتب بحرف t.',
+  'الكلمة photographer (مصوّر) وتبدأ بحرف p.',
+  'الكلمة aeromodels (نماذج طائرات) وتُكتب بحرف m بعد Aero.'],
+ 5: [
+  'كلمة cup مفردة ومعدودة وتبدأ بحرف ساكن، لذلك نستخدم a.',
+  'burgers جمع معدود في جملة مثبتة، لذلك نستخدم some.',
+  'too تعني أكثر من اللازم بشكل سلبي، فالحساء مالح أكثر من اللازم.',
+  'enough تعني كافٍ، وتأتي بعد الصفة: hot enough.',
+  'enough تأتي قبل الاسم: enough time.',
+  'noise اسم غير معدود، ومع غير المعدود نستخدم much: too much noise.',
+  'friends جمع معدود، ومع المعدود نستخدم many: too many friends.',
+  'نريد المعنى "ليس كافيًا"، وenough تأتي قبل الاسم: enough money.',
+  'كلمة orange تبدأ بحرف علة، لذلك نستخدم an وليس a.',
+  'في الأسئلة نستخدم any بدل some: Are there any eggs?',
+  'في الأسئلة نستخدم any: Are there any cookies?',
+  'في الأسئلة نستخدم any، وjuice غير معدود فنبدأ بـ Is there.',
+  'السؤال بـ Is there، والإجابة المنفية: No, there isn\'t.',
+  'السؤال بـ Are there، والإجابة المثبتة: Yes, there are.',
+  'water لا نستطيع عدّه، فهو غير معدود N.',
+  'sugar لا نستطيع عدّه، فهو غير معدود N.',
+  'books نستطيع عدّها (كتاب، كتابان)، فهي معدودة C.',
+  'tomatoes نستطيع عدّها، فهي معدودة C.',
+  'pasta لا نعدّها عادةً، فهي غير معدودة N.',
+  'carrots نستطيع عدّها، فهي معدودة C.',
+  'الكلمة shrimp (روبيان) وتُكتب بحرف m.',
+  'الكلمة steak (شريحة لحم) وتُكتب بحرف t.',
+  'الكلمة soup (شوربة) وتبدأ بحرف s.',
+  'الكلمة sandwich (ساندويتش) وتُكتب بحرف d.',
+  'Dessert وsweet بمعنى حلويات، أما banana فهي فاكهة.',
+  'Beverages وdrinks بمعنى مشروبات، أما flour فهو طحين.',
+  'الحروف مرتبة: coffee (قهوة).',
+  'الحروف مرتبة: milk (حليب).',
+  'الحروف مرتبة: pasta (معكرونة).',
+  'الحروف مرتبة: rice (أرز).'],
+ 6: [
+  'game اسم مفرد، وفي الماضي مع المفرد نستخدم was.',
+  'They جمع، وفي الماضي مع الجمع نستخدم were.',
+  'yesterday تدل على الماضي، فنستخدم الفعل في الماضي: studied.',
+  'very تأتي قبل الصفة great، أما too فتفيد الزيادة السلبية.',
+  'بعد Did نستخدم الفعل في صورته الأولى: Did you watch.',
+  'بعد did في السؤال نستخدم الفعل في صورته الأولى: What did she do.',
+  'win فعل شاذ، وماضيه won.',
+  'exhibit اسم مفرد، وفي الماضي مع المفرد نستخدم was.',
+  'السؤال بـ Were والإجابة بالنفي نكرر الفعل مع الفاعل: No, they weren\'t.',
+  'السؤال بـ Was والإجابة بالإثبات: Yes, it was.',
+  'في الماضي نحوّل الجملة إلى سؤال بـ Did ثم الفعل في صورته الأولى: play.',
+  'في الماضي نحوّل الجملة إلى سؤال بـ Did ثم الفعل في صورته الأولى: go (وليس went).',
+  'الترتيب الصحيح: الفاعل، ثم was، ثم very، ثم الصفة.',
+  'really وextremely وso كلها بمعنى very وتقوّي معنى الصفة.',
+  'too تعني أكثر من اللازم، وتناسب القبعة الصغيرة جدًا. ويصح أيضًا really أو extremely.',
+  'نضع very قبل الصفة clever.',
+  'الصورة لهيكل ديناصور داخل متحف، وهو museum.',
+  'الصورة لتذكرة، وهي ticket.',
+  'الصورة لمرشد سياحي، وهو guide.',
+  'الصورة لملعب، وهو stadium.',
+  'الكلمة calligraphy (فن الخط) وتُكتب بحرف p.',
+  'الكلمة pizzeria (مطعم بيتزا) وتُكتب بحرف z.',
+  'عكس exciting (مثير) هو boring (ممل).',
+  'عكس calm (هادئ) هو nervous (متوتر).'],
+ 7: [
+  'a book مفرد، وفي الماضي مع المفرد نستخدم There was.',
+  'many stores جمع، وفي الماضي مع الجمع نستخدم There were.',
+  'في الأسئلة نستخدم anything بمعنى أي شيء.',
+  'نريد شخصًا يعطي دروس يوغا، فنستخدم someone.',
+  'because تعبّر عن السبب: كانت خائفة بسبب أنه يقود بسرعة.',
+  'الجملة السابقة منفية (لا أملك رخصة)، ونوافق عليها بـ Neither.',
+  'party اسم مفرد، فنستخدم was وليس were.',
+  'في الجملة المنفية نستخدم anything بدل something.',
+  'نوافق على جملة منفية بـ Neither + الفعل المساعد + الفاعل: Neither am I.',
+  'الترتيب: الفاعل، ثم الفعل في الماضي، ثم المفعول، ثم الوقت مع ago.',
+  'so تعبّر عن النتيجة: لم يُصب أحد، لذلك أنا مرتاح جدًا.',
+  'الجملة السابقة منفية في الماضي (didn\'t)، فنوافق بـ Neither did I.',
+  'injury تعني إصابة، أي أذى ناتج عن حادث.',
+  'witness تعني شاهد، أي شخص رأى الحدث.',
+  'intersection تعني تقاطع، أي مكان يتقاطع فيه طريقان.',
+  'insurance تعني تأمين، أي دفع تكلفة الحادث.',
+  'الصورة لولد سعيد، وهو happy.',
+  'الصورة لفتاة تتثاءب، وهي sleepy.',
+  'الصورة لولد غاضب، وهو angry.',
+  'الصورة لولد خائف، وهو scared.',
+  'الكلمة relieved (مرتاح) وتُكتب بحرف v.',
+  'الكلمة worried (قلق) وتُكتب بحرف r بعد wor.',
+  'الكلمة stop sign (إشارة قف) وتُكتب بحرف p.',
+  'nervous وtired مشاعر، أما bus فهي حافلة.',
+  'living room وbalcony من أجزاء البيت، أما police فهم الشرطة.',
+  'daughter وmother من أفراد العائلة، أما sad فهو شعور.'],
+ 8: [
+  'بعد shouldn\'t نستخدم الفعل في صورته الأولى: eat.',
+  'بعد should نستخدم الفعل في صورته الأولى: go.',
+  'قبل الاسم bag نستخدم صفة الملكية my.',
+  'when تعني عندما، وهي المناسبة للسؤال: ماذا تفعل عندما يكون عندك صداع؟',
+  'الكرة لأخي (مذكر)، فنستخدم ضمير الملكية his.',
+  'قبل الاسم house نستخدم صفة الملكية Your.',
+  'بعد should نستخدم الفعل في صورته الأولى بدون s: drink.',
+  'بعد shouldn\'t نستخدم الفعل في صورته الأولى بدون s: eat.',
+  'when تعني عندما، وwhere للمكان.',
+  'ضمير الملكية ours يأتي بدون اسم بعده، أما our فتأتي قبل الاسم.',
+  'ضمير الملكية mine يأتي بدون اسم بعده، أما my فتأتي قبل الاسم.',
+  'قبل الاسم car نستخدم صفة الملكية Their.',
+  'الكلمة stomachache (ألم المعدة) وتُكتب بحرف h.',
+  'الكلمة cold (زكام) وتنتهي بحرف d.',
+  'الكلمة rest (راحة) وتبدأ بحرف r.',
+  'الكلمة sneezing (عطاس) وتُكتب بحرف z.',
+  'الألم في السن اسمه toothache.',
+  'tired تعني متعبة، والشخص المتعب يحتاج إلى فيتامينات.',
+  'flu تعني إنفلونزا، وعلاجها شرب السوائل.',
+  'eye وknee من أعضاء الجسم، أما flu فهي مرض.',
+  'seafood وsteak من الطعام، أما hand فهي عضو في الجسم.',
+  'sore throat وearache من الأمراض والآلام، أما mouth فهو عضو في الجسم.',
+  'back وfoot من أعضاء الجسم، أما headache فهو ألم.',
+  'عكس excited (متحمس) هو bored (ملّ).',
+  'عكس strong (قوي) هو weak (ضعيف).',
+  'عكس sick (مريض) هو fine (بخير).',
+  'الصورة لسيدة تشعر بألم في رأسها، وهو headache.',
+  'الصورة لبوفيه طعام، وهو buffet.',
+  'الصورة لولد يشعر بألم في أذنه، وهو earache.',
+  'الصورة لحقنة ولقاح، وهو vaccination.',
+  'الصورة لمنطقة الكتفين، وهي shoulders.',
+  'الكلمة arm (ذراع) وتنتهي بحرف m.',
+  'الكلمة cough (سعال) وتُكتب بحرف g قبل h.']
+};
+const WHYT = {
+ 1: { 7:'للسؤال عن الحال نقول How are you؟',
+  8:'نستخدم which للأشياء، والسيارة شيء.',
+  9:'بعد is نستخدم الفعل مع ing لأن الحدث يجري الآن: is making.',
+  10:'John فاعل مفرد غائب، فنضيف s للفعل: works.',
+  11:'نستخدم who للأشخاص، والصحفي شخص.',
+  12:'The pizza اسم مفرد غائب، فنضيف s للفعل: smells.',
+  13:'They جمع، وننفي مع الجمع بـ don\'t.',
+  14:'الصورة لمصعد كهربائي، وهو elevator.',
+  15:'الصورة لبطاقة بنكية، وهي credit card.',
+  16:'الصورة لطيّار، وهو pilot.',
+  17:'الصورة لكاميرا ويب، وهي webcam.',
+  18:'الصورة لبركان، وهو volcano.',
+  19:'الصورة لرياضة الكاراتيه، وهي karate.',
+  20:'الذي يعتني بالمرضى هو الممرض nurse.',
+  21:'المخرج director هو من يخبر الممثلين ماذا يفعلون.',
+  22:'الكلمة vacation (إجازة) وتبدأ بحرف v.',
+  23:'الكلمة journalist (صحفي) وتبدأ بحرف j.',
+  24:'الكلمة chef (طبّاخ) وتنتهي بحرف f.',
+  25:'الكلمة camera (كاميرا) وتُكتب بحرف m.' },
+ 2: { 3:'الذي يأخذ طلبات الزبائن في المطعم هو النادل waiter.',
+  7:'السؤال How often (كم مرة) مع you يستخدم do.',
+  8:'game اسم مفرد، وفي الماضي مع المفرد نستخدم was.',
+  9:'yesterday تدل على الماضي، فنستخدم الفعل في الماضي: studied.',
+  10:'enough تعني كافٍ، وتأتي بعد الصفة: hot enough.',
+  11:'burgers جمع معدود في جملة مثبتة، لذلك نستخدم some.',
+  12:'بعد prefer to نستخدم الفعل في صورته الأولى: drink.',
+  13:'الصورة لروبيان، وهو shrimp.',
+  14:'الصورة لتذكرة، وهي ticket.',
+  15:'الصورة لساندويتش، وهو sandwich.',
+  16:'الصورة لولد سعيد، وهو happy.',
+  17:'الصورة لآيس كريم، وهو ice cream.',
+  18:'الصورة لبركان، وهو volcano.',
+  19:'الكلمة hobby (هواية) وتُكتب بحرف b.',
+  20:'الكلمة pastime (نشاط ممتع في وقت الفراغ) وتُكتب بحرف t.',
+  21:'الكلمة calligraphy (فن الخط) وتُكتب بحرف p.',
+  22:'الكلمة pizzeria (مطعم بيتزا) وتُكتب بحرف z.' }
+};
+UNITS.forEach(u => { const items = u.groups.flatMap(g => g.items); items.forEach((it, i) => { it.e = WHY[u.id][i]; }); });
+TESTS.forEach(t => t.qs.forEach(q => { q.e = WHYT[t.id][q.n]; }));
+
+/* ---------- state ---------- */
+const KEY = 'sg2-review-v1';
+let S = { u: {}, t: {} };
+try { const r = localStorage.getItem(KEY); if (r) S = Object.assign({ u: {}, t: {} }, JSON.parse(r)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const flat = u => u.groups.flatMap(g => g.items);
+const total = u => flat(u).length;
+const answered = u => Object.keys(S.u[u.id] || {}).length;
+const isDone = u => answered(u) >= total(u);
+const doneCount = () => UNITS.filter(isDone).length;
+const allDone = () => doneCount() === UNITS.length;
+
+/* ---------- question rendering ---------- */
+function qText(q, fill, cls) {
+  const parts = q.split('___');
+  const out = [];
+  parts.forEach((p, i) => {
+    out.push(p);
+    if (i < parts.length - 1) out.push(h('span', { class: 'blank ' + (cls || '') }, fill || '\u00A0\u00A0\u00A0'));
+  });
+  return out;
+}
+const fmt = str => String(str).split(/([A-Za-z][A-Za-z0-9'’\-]*(?: [A-Za-z][A-Za-z0-9'’\-]*)*[?.!]?)/).map((p, i) => i % 2 ? h('span', { class: 'en2' }, p) : p);
+const whyEl = it => it.e ? h('div', { class: 'why' }, h('strong', {}, 'السبب: '), fmt(it.e)) : null;
+
+function buildReview(it, rec, onAnswer) {
+  const box = h('div', { class: 'q' });
+  const fb = h('div', { class: 'fb', hidden: true });
+  const finish = (ok, val) => { box.classList.add(ok ? 'ok' : 'bad'); onAnswer(ok, val); };
+
+  if (it.t === 'mc') {
+    if (it.p) box.append(h('div', { class: 'pic', 'aria-hidden': 'true' }, it.p));
+    const qt = h('div', { class: 'qt' }, qText(it.q));
+    box.append(qt);
+    const opts = h('div', { class: 'opts' });
+    const btns = it.o.map(o => h('button', { class: 'opt' + (it.letters ? ' letter' : ''), type: 'button', onclick: () => pick(o) }, o));
+    opts.append(...btns); box.append(opts, fb);
+    const show = (o, silent) => {
+      const ok = o === it.a;
+      btns.forEach(b => { b.disabled = true; if (b.textContent === it.a) b.classList.add('right'); else if (b.textContent === o) b.classList.add('wrong'); });
+      qt.replaceChildren(...qText(it.q, it.a, ok ? 'f-ok' : 'f-bad'));
+      box.classList.add(ok ? 'ok' : 'bad');
+      fb.hidden = false; fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+      fb.replaceChildren(ok ? 'أحسنتِ، إجابة صحيحة.' : 'الإجابة الصحيحة: ', ...(ok ? [] : [h('span', { class: 'm' }, it.a)]), whyEl(it));
+      return ok;
+    };
+    function pick(o) { const ok = show(o); finish(ok, o); }
+    if (rec) show(rec.v);
+  }
+
+  if (it.t === 'tx') {
+    if (it.tag) box.append(h('div', { class: 'tagi' }, it.tag));
+    box.append(h('div', { class: 'qt' }, it.q));
+    const inp = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', dir: 'ltr', placeholder: 'اكتبي إجابتك هنا', 'aria-label': 'الإجابة' });
+    const btn = h('button', { class: 'btn', type: 'button', onclick: check }, 'تحقّقي');
+    box.append(h('div', { class: 'ans' }, inp, btn), fb);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    const lock = (ok, v) => {
+      inp.value = v; inp.disabled = true; btn.disabled = true;
+      box.classList.add(ok ? 'ok' : 'bad');
+      fb.hidden = false; fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+      fb.replaceChildren(ok ? 'أحسنتِ، إجابة صحيحة.' : 'الإجابة النموذجية: ', ...(ok ? [] : [h('span', { class: 'm' }, it.a[0] + (/\?$/.test(it.q) || /question/.test(it.q) ? '?' : '.'))]), whyEl(it));
+    };
+    function check() {
+      const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+      const ok = it.a.some(x => norm(x) === norm(v));
+      lock(ok, v); finish(ok, v);
+    }
+    if (rec) lock(rec.ok, rec.v);
+  }
+
+  if (it.t === 'ro') {
+    box.append(h('div', { class: 'tagi' }, 'رتّبي الكلمات لتكوين جملة صحيحة'));
+    const pool = h('div', { class: 'pool' });
+    const built = h('div', { class: 'built', 'aria-live': 'polite' });
+    let chosen = [];
+    const chips = it.w.map((w, i) => h('button', { class: 'chip', type: 'button', onclick: () => add(i) }, w));
+    pool.append(...chips);
+    const btn = h('button', { class: 'btn', type: 'button', onclick: check, disabled: true }, 'تحقّقي');
+    const clr = h('button', { class: 'btn ghost', type: 'button', onclick: () => { chosen = []; chips.forEach(c => c.hidden = false); draw(); } }, 'مسح');
+    box.append(built, pool, h('div', { class: 'row-btns' }, btn, clr), fb);
+    function add(i) { chosen.push(i); chips[i].hidden = true; draw(); }
+    function draw() {
+      built.replaceChildren(...chosen.map(i => h('span', { class: 'chip' }, it.w[i])));
+      btn.disabled = chosen.length !== it.w.length;
+    }
+    const lock = (ok, v) => {
+      pool.hidden = true; btn.disabled = true; clr.disabled = true;
+      built.replaceChildren(...v.split(' ').map(w => h('span', { class: 'chip' }, w)));
+      box.classList.add(ok ? 'ok' : 'bad');
+      fb.hidden = false; fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+      fb.replaceChildren(ok ? 'أحسنتِ، ترتيب صحيح.' : 'الترتيب الصحيح: ', ...(ok ? [] : [h('span', { class: 'm' }, it.a[0] + (/^(where|how|what|who|when)/i.test(it.a[0]) ? '?' : '.'))]), whyEl(it));
+    };
+    function check() {
+      const v = chosen.map(i => it.w[i]).join(' ');
+      const ok = it.a.some(x => norm(x) === norm(v));
+      lock(ok, v); finish(ok, v);
+    }
+    if (rec) lock(rec.ok, rec.v);
+  }
+  return box;
+}
+
+/* ---------- views ---------- */
+const app = $('#app');
+const lockSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const penSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
+const svgEl = (s) => { const d = document.createElement('span'); d.innerHTML = s; return d.firstChild; };
+const go = hash => { if (location.hash === '#' + hash) route(); else location.hash = hash; };
+
+function home() {
+  const dc = doneCount();
+  const pct = Math.round(dc / UNITS.length * 100);
+  const open = allDone();
+  app.replaceChildren(
+    h('header', { class: 'hero' },
+      h('div', { class: 'tag en' }, 'SG2 · English Review'),
+      h('h1', {}, 'منصة مراجعة اللغة الإنجليزية'),
+      h('div', { class: 'who' }, 'تصميم المعلمة: أمنة الجملولي'),
+      h('p', {}, 'راجعي الوحدات الثمانية بالترتيب الذي تحبينه، وتأتيك النتيجة بعد كل سؤال. عند إنهاء الوحدات كلها يُفتح اختبارا الفترة الأولى والثانية.')),
+    h('div', { class: 'overall' },
+      h('div', { class: 'row' }, h('strong', {}, 'تقدّمك في المراجعة'), h('span', {}, `${dc} من ${UNITS.length} وحدات مكتملة`)),
+      h('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: `width:${pct}%` }))),
+    h('h2', { class: 'sec-title' }, 'الوحدات'),
+    h('div', { class: 'grid' }, UNITS.map(u => {
+      const a = answered(u), t = total(u), d = a >= t;
+      return h('button', { class: `ucard c-${u.c}`, type: 'button', onclick: () => go('unit-' + u.id), 'aria-label': `الوحدة ${u.id}: ${u.title}` },
+        h('div', { class: 'num' }, u.id),
+        h('div', { class: 'ttl en' }, u.title),
+        h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(a / t * 100)}%` })),
+        h('div', { class: 'meta' }, h('span', {}, `${a} / ${t}`), d ? h('span', { class: 'pill' }, 'مكتملة') : h('span', {}, a ? 'قيد المراجعة' : 'ابدئي')));
+    })),
+    h('h2', { class: 'sec-title' }, 'الاختبارات'),
+    h('div', { class: 'tests' }, TESTS.map(t => {
+      const r = S.t[t.id];
+      const card = h('button', { class: 'tcard', type: 'button', 'aria-disabled': String(!open), onclick: () => { if (open) go('test-' + t.id); } },
+        (() => { const ic = h('span', { class: 'ic' }); ic.append(svgEl(open ? penSvg : lockSvg)); return ic; })(),
+        h('div', {},
+          h('h3', {}, t.title),
+          h('p', {}, open ? `${t.sub} · ${t.qs.length} سؤالًا` + (r ? ` · أفضل نتيجة ${r.best} / ${r.total}` : '') : `مغلق حتى تكملي الوحدات الثمانية (${dc} / ${UNITS.length})`)));
+      return card;
+    })),
+    h('div', { class: 'foot' }, (() => {
+      let armed = false;
+      const b = h('button', { class: 'link', type: 'button' }, 'مسح التقدّم والبدء من جديد');
+      b.addEventListener('click', () => {
+        if (!armed) { armed = true; b.textContent = 'اضغطي مرة أخرى للتأكيد'; return; }
+        S = { u: {}, t: {} }; save(); home();
+      });
+      return b;
+    })()));
+}
+
+function unitView(u) {
+  const total_ = total(u);
+  const bar = h('i', { style: 'width:0%' });
+  const cnt = h('span', { class: 'count' });
+  const top = h('div', { class: 'topbar' },
+    h('div', { class: 'line' },
+      h('button', { class: 'back', type: 'button', onclick: () => go('') }, 'الرئيسية'),
+      h('h2', { class: 'en' }, `Unit ${u.id}: ${u.title}`), cnt),
+    h('div', { class: 'bar' }, bar));
+  const wrap = h('div', { class: `c-${u.c}` });
+  const doneBox = h('div', { class: 'done', hidden: true });
+  S.u[u.id] = S.u[u.id] || {};
+  let idx = 0;
+  const upd = () => {
+    const a = answered(u);
+    bar.style.width = Math.round(a / total_ * 100) + '%';
+    cnt.textContent = `${a} / ${total_}`;
+    if (a >= total_) showDone();
+  };
+  function showDone() {
+    const recs = Object.values(S.u[u.id]);
+    const ok = recs.filter(r => r.ok).length;
+    const p = Math.round(ok / total_ * 100);
+    const msg = p === 100 ? 'ممتازة! أجبتِ عن كل الأسئلة بشكل صحيح.' : p >= 70 ? 'عمل جميل، راجعي الأسئلة الملوّنة بالأحمر وأعيدي المحاولة.' : 'بداية جيدة. أعيدي الوحدة وستتحسن نتيجتك.';
+    const nextU = UNITS.find(x => x.id === u.id + 1);
+    doneBox.hidden = false;
+    doneBox.replaceChildren(
+      h('div', { class: 'score' }, `${ok} / ${total_}`),
+      h('h3', {}, 'أنهيتِ هذه الوحدة'), h('p', {}, msg),
+      allDone() ? h('p', { style: 'color:var(--green);font-weight:600' }, 'أكملتِ الوحدات الثمانية. الاختباران مفتوحان الآن.') : null,
+      h('div', { class: 'row-btns', style: 'justify-content:center' },
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => { S.u[u.id] = {}; save(); route(); } }, 'إعادة الوحدة'),
+        allDone() ? h('button', { class: 'btn', type: 'button', onclick: () => go('') }, 'إلى الاختبارات') :
+        nextU ? h('button', { class: 'btn', type: 'button', onclick: () => go('unit-' + nextU.id) }, 'الوحدة التالية') :
+        h('button', { class: 'btn', type: 'button', onclick: () => go('') }, 'الرئيسية')));
+  }
+  u.groups.forEach(g => {
+    const gEl = h('section', { class: 'group' }, h('div', { class: 'sec' }, g.sec), h('h3', {}, g.title));
+    g.items.forEach(it => {
+      const my = idx++;
+      gEl.append(buildReview(it, S.u[u.id][my], (ok, v) => { S.u[u.id][my] = { ok, v }; save(); upd(); }));
+    });
+    wrap.append(gEl);
+  });
+  app.replaceChildren(top, wrap, doneBox);
+  upd();
+}
+
+function testView(t) {
+  const picks = {};
+  const cnt = h('span', { class: 'count' });
+  const bar = h('i', { style: 'width:0%' });
+  const top = h('div', { class: 'topbar' },
+    h('div', { class: 'line' }, h('button', { class: 'back', type: 'button', onclick: () => go('') }, 'الرئيسية'), h('h2', {}, t.title), cnt),
+    h('div', { class: 'bar' }, bar));
+  const list = h('div', { style: 'margin-top:14px' });
+  const submit = h('button', { class: 'btn', type: 'button', disabled: true, onclick: finish }, 'تسليم الاختبار');
+  const hint = h('p', { class: 'hint' });
+  const upd = () => {
+    const n = Object.keys(picks).length;
+    cnt.textContent = `${n} / ${t.qs.length}`;
+    bar.style.width = Math.round(n / t.qs.length * 100) + '%';
+    submit.disabled = n < t.qs.length;
+    hint.textContent = n < t.qs.length ? `تبقّى ${t.qs.length - n} من الأسئلة قبل التسليم.` : 'جاهزة للتسليم. يمكنك تغيير أي إجابة قبل ذلك.';
+  };
+  t.qs.forEach((q, i) => {
+    const box = h('div', { class: 'q' });
+    if (q.p) box.append(h('div', { class: 'pic', 'aria-hidden': 'true' }, q.p));
+    box.append(h('div', { class: 'tagi' }, `السؤال ${q.n}`), h('div', { class: 'qt' }, qText(q.q)));
+    const opts = h('div', { class: 'opts', role: 'group', 'aria-label': `خيارات السؤال ${q.n}` });
+    const btns = q.o.map(o => h('button', { class: 'opt' + (q.letters ? ' letter' : ''), type: 'button', 'aria-pressed': 'false', onclick: () => {
+      picks[i] = o; btns.forEach(b => { const on = b === btns[q.o.indexOf(o)]; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); }); upd();
+    } }, o));
+    opts.append(...btns); box.append(opts); list.append(box);
+  });
+  function finish() {
+    const wrong = t.qs.map((q, i) => ({ q, v: picks[i] })).filter(x => x.v !== x.q.a);
+    const ok = t.qs.length - wrong.length, tot = t.qs.length;
+    const r = S.t[t.id] || { best: 0 };
+    S.t[t.id] = { best: Math.max(r.best || 0, ok), total: tot, last: ok }; save();
+    const p = Math.round(ok / tot * 100);
+    const msg = p >= 90 ? 'مستوى ممتاز، أنتِ جاهزة للاختبار الحقيقي.' : p >= 70 ? 'نتيجة جيدة. راجعي الأخطاء أدناه ثم أعيدي الاختبار.' : 'تحتاجين مراجعة أكثر. ارجعي إلى الوحدات ثم حاولي مرة أخرى.';
+    app.replaceChildren(
+      h('div', { class: 'topbar' }, h('div', { class: 'line' }, h('button', { class: 'back', type: 'button', onclick: () => go('') }, 'الرئيسية'), h('h2', {}, t.title))),
+      h('div', { class: 'done' },
+        h('div', { class: 'score', style: `color:var(${p >= 70 ? '--green' : '--orange'})` }, `${ok} / ${tot}`),
+        h('h3', {}, `${p}%`), h('p', {}, msg),
+        h('div', { class: 'row-btns', style: 'justify-content:center' },
+          h('button', { class: 'btn', type: 'button', onclick: () => testView(t) }, 'إعادة الاختبار'),
+          h('button', { class: 'btn ghost', type: 'button', onclick: () => go('') }, 'الرئيسية')),
+        wrong.length ? h('div', { class: 'wrong-list' }, h('strong', {}, 'أسئلة تحتاج مراجعة'), wrong.map(({ q, v }) =>
+          h('div', { class: 'wl' }, h('div', { class: 'tagi' }, `السؤال ${q.n}`), h('div', { class: 'qt' }, q.p ? q.p + ' ' : '', qText(q.q, q.a, 'f-ok')),
+            h('div', { class: 'fb bad' }, 'إجابتك: ', h('span', { class: 'm' }, v || '—'), '  ·  الصحيحة: ', h('span', { class: 'm' }, q.a), whyEl(q))))) : null));
+    window.scrollTo(0, 0);
+  }
+  app.replaceChildren(top, list, h('div', { class: 'done', style: 'margin-top:8px' }, submit, hint));
+  upd();
+}
+
+/* ---------- router ---------- */
+function route() {
+  const hs = location.hash.slice(1);
+  let m;
+  if ((m = hs.match(/^unit-(\d+)$/))) { const u = UNITS.find(x => x.id === +m[1]); if (u) { unitView(u); window.scrollTo(0, 0); return; } }
+  if ((m = hs.match(/^test-(\d+)$/))) {
+    const t = TESTS.find(x => x.id === +m[1]);
+    if (t && allDone()) { testView(t); window.scrollTo(0, 0); return; }
+  }
+  home(); window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+
+</body></html>
